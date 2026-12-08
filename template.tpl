@@ -578,14 +578,18 @@ const makeTableMap = require('makeTableMap');
 const Object = require('Object');
 const templateStorage = require('templateStorage');
 
-// Call-once methods.
-let gtmOnSuccess = () => {
-  gtmOnSuccess = () => {};
+// Call-once methods. They share one flag, so only the first call of either one reaches GTM.
+let isTagExecutionFinished = false;
+
+const gtmOnSuccess = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnSuccess();
 };
 
-let gtmOnFailure = () => {
-  gtmOnFailure = () => {};
+const gtmOnFailure = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnFailure();
 };
 
@@ -1305,6 +1309,29 @@ scenarios:
     assertThat(queueCalls[0][0]).isEqualTo('conf');
     assertThat(queueCalls[1][0]).isEqualTo('view');
     assertThat(injectScriptCalls.length).isEqualTo(1);
+- name: '[Consent] GCM deferred SDK load failure after consent is granted does not
+    call gtmOnFailure'
+  code: |-
+    const testData = assign(assign({}, mockData), { enableGoogleConsentMode: true });
+    mock('isConsentGranted', () => false);
+
+    let consentListenerCallback;
+    mock('addConsentListener', (type, callback) => {
+      consentListenerCallback = callback;
+    });
+    mock('injectScript', (url, onsuccess, onfailure) => {
+      injectScriptCalls.push({ url: url });
+      onfailure();
+    });
+
+    runCode(testData);
+
+    assertApi('gtmOnSuccess').wasCalled();
+
+    consentListenerCallback('ad_storage', true);
+
+    assertThat(injectScriptCalls.length).isEqualTo(1);
+    assertApi('gtmOnFailure').wasNotCalled();
 - name: '[Consent] GCM listener is registered only once across multiple runCode calls'
   code: |-
     const testData = assign(assign({}, mockData), { enableGoogleConsentMode: true });
@@ -1789,5 +1816,9 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-08 - Change Notes:
+  - Report the tag's result to GTM exactly once: gtmOnSuccess and gtmOnFailure now share one flag, so when Google Consent Mode delays the SDK load and the script then fails to load, GTM no longer receives a failure after the success it already got
+  - Add a test for an SDK load that waits for consent and then fails
 
 Created on 09/10/2026, 10:44:33 AM
