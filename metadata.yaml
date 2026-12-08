@@ -1,5 +1,7 @@
 homepage: 'https://stape.io/'
-documentation: 'https://github.com/stape-io/spotify-web-tag'
+documentation: 'https://github.com/stape-io/spotify-pixel-tag'
 versions:
+  - sha: b83d35e2415f3cb04c5023b37701fd7df0b49151
+    changeNotes: Call gtmOnSuccess or gtmOnFailure exactly once.
   - sha: 7a90af75624b0c74e1fe367c8d37f398a5cb4502
     changeNotes: Initial release.
