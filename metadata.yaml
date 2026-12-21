@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/spotify-pixel-tag'
 versions:
+  - sha: 6e2f6516ed172810dd4d51a3a0043ced268b747a
+    changeNotes: Ignore recursive Data Layer merges by default on new tags.
   - sha: b83d35e2415f3cb04c5023b37701fd7df0b49151
     changeNotes: Call gtmOnSuccess or gtmOnFailure exactly once.
   - sha: 7a90af75624b0c74e1fe367c8d37f398a5cb4502
